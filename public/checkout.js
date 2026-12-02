@@ -48,7 +48,7 @@ document.querySelector("form").onsubmit = async (event) => {
     el("recipient").textContent =
       r.recipient + " · R$ " + r.amount.replace(".", ",");
     el("expires").textContent =
-      "Expira em " + new Date(r.expiresAt).toLocaleString("pt-BR");
+      r.expiresAt ? "Expira em " + new Date(r.expiresAt).toLocaleString("pt-BR") : "Validade não informada pelo provedor.";
     el("result").hidden = false;
     el("another").hidden = false;
     el("message").textContent = r.status;
