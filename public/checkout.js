@@ -37,7 +37,8 @@ document.querySelector("form").onsubmit = async (event) => {
       },
       body: JSON.stringify({ amount: pending.amount }),
     });
-    const r = await response.json();
+    const r = await response.json().catch(() => null);
+    if (!r) throw Error("O servidor não retornou os dados da cobrança. Consulte novamente com a mesma referência.");
     if (!response.ok) {
       if (response.status === 409) el("another").hidden = false;
       throw Error(r.error);

@@ -1,12 +1,12 @@
 // Vercel Function. O navegador recebe somente a resposta normalizada.
 module.exports = async function charge(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") return res.status(405).end();
+  if (req.method !== "POST") return res.status(405).json({error:"Use POST para solicitar uma cobrança."});
   const env = process.env;
-  if (!env.PUBLIC_ORIGIN || req.headers.origin !== env.PUBLIC_ORIGIN)
-    return res.status(403).end();
+  if (!["https://newgat.vercel.app", env.PUBLIC_ORIGIN].filter(Boolean).includes(req.headers.origin))
+    return res.status(403).json({error:"Origem não autorizada."});
   if (!/^application\/json\b/i.test(req.headers["content-type"] || ""))
-    return res.status(415).end();
+    return res.status(415).json({error:"Envie os dados como JSON."});
   const key = req.headers["idempotency-key"];
   const amount = req.body?.amount;
   if (
@@ -18,6 +18,7 @@ module.exports = async function charge(req, res) {
   )
     return res.status(400).json({ error: "Valor ou identificador inválido." });
   try {
+    if (!env.TUNNEL_ORIGIN || !env.CF_ACCESS_CLIENT_ID || !env.CF_ACCESS_CLIENT_SECRET || !env.PIX_BRIDGE_SECRET) return res.status(503).json({error:"Emissão indisponível. A conexão com o servidor de cobranças ainda não foi configurada."});
     const url = new URL(env.TUNNEL_ORIGIN);
     if (
       url.protocol !== "https:" ||
