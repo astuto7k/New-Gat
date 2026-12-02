@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gerador de Pix</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/checkout.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Gerador de Pix</h1>
+      <form>
+        <label for="amount">Valor (R$)</label
+        ><input
+          id="amount"
+          inputmode="decimal"
+          placeholder="0,00"
+          required
+        /><button id="generate">Gerar Pix</button>
+      </form>
+      <p role="status" id="message"></p>
+      <section id="result" hidden>
+        <img id="qr" alt="QR Code Pix" />
+        <p id="recipient"></p>
+        <label for="payload">Pix Copia e Cola</label
+        ><textarea readonly id="payload"></textarea
+        ><button id="copy">Copiar</button>
+        <p id="expires"></p>
+      </section>
+      <p id="ref"></p>
+      <button id="another" hidden>Nova cobrança</button>
+    </main>
+  </body>
+</html>
