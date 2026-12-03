@@ -17,6 +17,11 @@ module.exports = async function charge(req, res) {
     !/^\d{1,7}([.,]\d{1,2})?$/.test(amount)
   )
     return res.status(400).json({ error: "Valor ou identificador inválido." });
+  const [whole, fraction = ""] = amount.replace(",", ".").split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  if (cents < 1 || cents > 10000000)
+    return res.status(400).json({ error: "Valor fora do intervalo de emissão." });
+  const requested = (cents / 100).toFixed(2);
   try {
     if (!env.TUNNEL_ORIGIN || !env.CF_ACCESS_CLIENT_ID || !env.CF_ACCESS_CLIENT_SECRET || !env.PIX_BRIDGE_SECRET) return res.status(503).json({error:"Emissão indisponível. A conexão com o servidor de cobranças ainda não foi configurada."});
     const url = new URL(env.TUNNEL_ORIGIN);
@@ -39,7 +44,7 @@ module.exports = async function charge(req, res) {
         "CF-Access-Client-Id": env.CF_ACCESS_CLIENT_ID,
         "CF-Access-Client-Secret": env.CF_ACCESS_CLIENT_SECRET,
       },
-      body: JSON.stringify({ amount }),
+      body: JSON.stringify({ amount: requested }),
     });
     const data = await upstream.json();
     if (!upstream.ok)
@@ -47,6 +52,13 @@ module.exports = async function charge(req, res) {
         .status(upstream.status)
         .json({ error: data.error || "Emissão indisponível." });
     if (data.simulated !== false) throw Error();
+    // A Efí valida valor.original e txid no adaptador. O adaptador de portal
+    // sinaliza explicitamente se encontrou o valor no próprio BR Code.
+    const verified = data.amountInCode === true ||
+      (data.amountInCode === undefined && data.id === key.replaceAll("-", "").toLowerCase()
+        && Date.parse(data.expiresAt) > Date.now());
+    if (!verified || data.amount !== requested || !data.pixCode || !data.qrCode)
+      return res.status(502).json({ error: "O provedor não confirmou um Pix para R$ " + requested.replace(".", ",") + ". Guarde a referência para consulta." });
     const {
       id,
       amount: value,
