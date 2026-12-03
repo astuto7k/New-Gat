@@ -23,13 +23,14 @@
       <section id="result" hidden>
         <img id="qr" alt="QR Code Pix" />
         <p id="recipient"></p>
+        <p id="payment" hidden><a id="payment-link" target="_blank" rel="noopener noreferrer">Abrir link de pagamento</a></p>
         <label for="payload">Pix Copia e Cola</label
-        ><textarea readonly id="payload"></textarea
-        ><button id="copy">Copiar</button>
+        ><textarea readonly rows="4" spellcheck="false" id="payload"></textarea
+        ><button id="copy">Copiar código Pix</button>
         <p id="expires"></p>
       </section>
       <p id="ref"></p>
-      <button id="another" hidden>Nova cobrança</button>
+      
     </main>
   </body>
 </html>

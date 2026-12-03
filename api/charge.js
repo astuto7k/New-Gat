@@ -76,6 +76,7 @@ module.exports = async function charge(req, res) {
         recipient,
         qrCode,
         pixCode,
+        paymentUrl: safePaymentUrl(data.paymentUrl),
         expiresAt,
         status,
       });
@@ -87,3 +88,9 @@ module.exports = async function charge(req, res) {
       });
   }
 };
+
+function safePaymentUrl(value) {
+  if (typeof value !== "string" || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+}
